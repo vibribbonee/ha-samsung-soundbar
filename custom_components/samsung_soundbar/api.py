@@ -57,6 +57,12 @@ class Soundbar:
         self._token: str | None = None
         self._lock = asyncio.Lock()
 
+    def move(self, host: str) -> None:
+        """The soundbar got a new address (DHCP): talk to it there from now on."""
+        self.host = host
+        self._url = f"https://{host}:{PORT}/"
+        self._token = None
+
     async def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
             async with self._session.post(

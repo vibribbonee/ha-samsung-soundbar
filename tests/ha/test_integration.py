@@ -29,6 +29,7 @@ class Fake:
     instances: list["Fake"] = []
     reachable = True
     ip_control = True
+    gone_from: set[str] = set()
 
     def __init__(self, session, host, **kwargs):
         self.host = host
@@ -36,8 +37,11 @@ class Fake:
         self.commands = []
         Fake.instances.append(self)
 
+    def move(self, host):
+        self.host = host
+
     def _check(self):
-        if not Fake.reachable:
+        if not Fake.reachable or self.host in Fake.gone_from:
             raise SoundbarError("gone")
         if not Fake.ip_control:
             raise IpControlOff("off")
@@ -75,14 +79,20 @@ def soundbar():
     Fake.instances.clear()
     Fake.reachable = True
     Fake.ip_control = True
+    Fake.gone_from = set()
 
     async def info(session, host):
         return dict(INFO) if host != "10.0.0.99" else {**INFO, "model": "QN90D", "id": "tv"}
 
     with patch("custom_components.samsung_soundbar.Soundbar", Fake), \
             patch("custom_components.samsung_soundbar.config_flow.Soundbar", Fake), \
-            patch("custom_components.samsung_soundbar.config_flow.device_info", info):
+            patch("custom_components.samsung_soundbar.config_flow.device_info", info), \
+            patch("custom_components.samsung_soundbar.coordinator.find_soundbar", lambda hass, device_id: _nowhere()):
         yield Fake
+
+
+async def _nowhere():
+    return None
 
 
 async def _setup(hass, host="192.0.2.10"):
@@ -169,3 +179,23 @@ async def test_unreachable_soundbar_retries_setup(hass, soundbar):
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state.name == "SETUP_RETRY"
+
+
+async def test_follows_the_soundbar_to_a_new_address(hass, soundbar):
+    """Rolling DHCP: the old address stops answering; it is found again by its device id."""
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    entry = await _setup(hass)
+    soundbar.gone_from = {"192.0.2.10"}
+
+    async def found(hass_, device_id):
+        assert device_id == INFO["id"]
+        return "192.0.2.55"
+
+    with patch("custom_components.samsung_soundbar.coordinator.find_soundbar", found):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+        await hass.async_block_till_done()
+    assert hass.states.get(PLAYER).state == "on", "never went unavailable"
+    assert entry.data[CONF_HOST] == "192.0.2.55", "the new address is kept for the next start"

@@ -5,6 +5,7 @@ from datetime import timedelta
 import logging
 from typing import Any
 
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -26,6 +27,17 @@ class SoundbarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             return await self.soundbar.status()
         except SoundbarError as err:
+            # Addresses change (DHCP). Ask the network where this soundbar is now, by its stable id.
+            host = await find_soundbar(self.hass, self.config_entry.unique_id)
+            if host and host != self.soundbar.host:
+                _LOGGER.info("Soundbar moved from %s to %s", self.soundbar.host, host)
+                self.soundbar.move(host)
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry, data={**self.config_entry.data, CONF_HOST: host})
+                try:
+                    return await self.soundbar.status()
+                except SoundbarError as retry:
+                    raise UpdateFailed(str(retry)) from retry
             raise UpdateFailed(str(err)) from err
 
     async def change(self, action, **optimistic: Any) -> None:
@@ -47,3 +59,23 @@ class SoundbarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._settle()
             self._settle = None
         await super().async_shutdown()
+
+
+async def find_soundbar(hass: HomeAssistant, device_id: str | None) -> str | None:
+    """The soundbar's current IPv4 address from its zeroconf announcement, or None."""
+    if not device_id or "." in device_id:  # set up by address without a device id
+        return None
+    try:
+        from homeassistant.components import zeroconf
+        from zeroconf import IPVersion
+        from zeroconf.asyncio import AsyncServiceInfo
+
+        aiozc = await zeroconf.async_get_async_instance(hass)
+        info = AsyncServiceInfo("_samsungmsf._tcp.local.", f"uuid:{device_id}._samsungmsf._tcp.local.")
+        if not await info.async_request(aiozc.zeroconf, 3000):
+            return None
+        addresses = info.parsed_addresses(IPVersion.V4Only)
+        return addresses[0] if addresses else None
+    except Exception:  # noqa: BLE001 - discovery is a best effort; polling simply retries
+        _LOGGER.debug("Looking up the soundbar on the network failed", exc_info=True)
+        return None

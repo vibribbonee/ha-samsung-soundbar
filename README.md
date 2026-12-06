@@ -11,7 +11,7 @@ Control a Samsung soundbar from Home Assistant over your own network, without th
 - **Media player.** Power, volume, mute, input (HDMI 1, HDMI 2, TV over eARC or ARC, optical, Bluetooth, Wi-Fi) and sound mode (Standard, Surround, Game, Music, DTS Virtual:X, Adaptive Sound).
 - **Audio format.** A sensor shows what is playing, such as PCM or Dolby Atmos.
 - **Subwoofer.** Buttons step the subwoofer level up and down.
-- **Found automatically.** Home Assistant offers the soundbar as soon as it sees it, and follows it when its IP address changes.
+- **Found automatically.** Home Assistant offers the soundbar as soon as it sees it. The soundbar is known by its permanent device id, not its IP address: when DHCP gives it a new address, the integration finds it again on its own. No static IP needed.
 - **Instant feedback.** Changes show right away and are confirmed a moment later, once the soundbar reports them.
 
 Playback and casting stay with Google Cast or AirPlay, which Home Assistant and Music Assistant already find on their own.
