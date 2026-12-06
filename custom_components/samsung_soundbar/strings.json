@@ -1,0 +1,40 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Samsung Soundbar",
+        "description": "Turn on IP control for the soundbar first: in the SmartThings app, open the soundbar, then its settings, and switch on IP control.",
+        "data": {"host": "Address"},
+        "data_description": {"host": "The soundbar's IP address or host name on your network."}
+      },
+      "confirm": {
+        "title": "Add {name}?",
+        "description": "Found {name} at {host}. Make sure IP control is on in the SmartThings app (soundbar settings), then select Submit."
+      },
+      "reconfigure": {
+        "title": "Soundbar address",
+        "data": {"host": "Address"}
+      }
+    },
+    "error": {
+      "cannot_connect": "The soundbar did not answer. Check the address and that it is on the same network.",
+      "ip_control_off": "The soundbar answered, but IP control is off. Switch it on in the SmartThings app (soundbar settings) and try again."
+    },
+    "abort": {
+      "already_configured": "This soundbar is already set up. Its address was updated if it changed.",
+      "not_soundbar": "This Samsung device is not a soundbar.",
+      "reconfigure_successful": "The soundbar's address was updated.",
+      "wrong_device": "That address belongs to a different soundbar."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "codec": {"name": "Audio format"}
+    },
+    "button": {
+      "woofer_up": {"name": "Subwoofer up"},
+      "woofer_down": {"name": "Subwoofer down"}
+    }
+  }
+}
