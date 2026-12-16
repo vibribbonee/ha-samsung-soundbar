@@ -199,3 +199,14 @@ async def test_follows_the_soundbar_to_a_new_address(hass, soundbar):
         await hass.async_block_till_done()
     assert hass.states.get(PLAYER).state == "on", "never went unavailable"
     assert entry.data[CONF_HOST] == "192.0.2.55", "the new address is kept for the next start"
+
+
+async def test_reachable_turns_off_when_the_soundbar_is_lost(hass, soundbar):
+    entry = await _setup(hass)
+    reachable = "binary_sensor.q_series_soundbar_hw_q990h_reachable"
+    assert hass.states.get(reachable).state == "on"
+    soundbar.reachable = False
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(reachable).state == "off"  # stays available, so dashboards can list it
+    assert hass.states.get(PLAYER).state == "unavailable"
