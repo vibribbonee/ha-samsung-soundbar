@@ -112,7 +112,7 @@ async def test_set_up_by_address(hass, soundbar):
     soundbar.ip_control = True
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: " 192.0.2.10 "})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Q-Series Soundbar (HW-Q990H)"
+    assert result["title"] == "Q-Series Soundbar"
     assert result["result"].unique_id == INFO["id"]
     assert result["data"][CONF_HOST] == "192.0.2.10"
 

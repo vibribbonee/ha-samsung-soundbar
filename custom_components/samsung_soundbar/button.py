@@ -14,8 +14,8 @@ from .entity import SoundbarEntity
 async def async_setup_entry(hass: HomeAssistant, entry: SoundbarConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     coordinator = entry.runtime_data
-    async_add_entities([WooferButton(coordinator, "woofer_up", "WOOFER_PLUS", "mdi:speaker-plus"),
-                        WooferButton(coordinator, "woofer_down", "WOOFER_MINUS", "mdi:speaker-minus")])
+    async_add_entities([WooferButton(coordinator, "woofer_up", "WOOFER_PLUS", "mdi:plus-circle-outline"),
+                        WooferButton(coordinator, "woofer_down", "WOOFER_MINUS", "mdi:minus-circle-outline")])
 
 
 class WooferButton(SoundbarEntity, ButtonEntity):

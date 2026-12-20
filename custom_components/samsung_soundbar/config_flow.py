@@ -32,9 +32,8 @@ class SoundbarConfigFlow(ConfigFlow, domain=DOMAIN):
         return None, await device_info(session, host)
 
     def _title(self) -> str:
+        # The model is on the device page; keeping it out of the name keeps entity IDs short.
         name, model = self._info.get("name"), self._info.get("model")
-        if name and model and model not in name:
-            return f"{name} ({model})"
         return name or model or "Samsung Soundbar"
 
     def _entry(self, host: str) -> ConfigFlowResult:

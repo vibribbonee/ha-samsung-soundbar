@@ -2,38 +2,36 @@
 
 # Samsung Soundbar
 
-Control a Samsung soundbar from Home Assistant over your own network, without the SmartThings cloud. It uses the soundbar's built-in IP control.
+Controls a Samsung soundbar from Home Assistant over your own network, without the SmartThings cloud, using the soundbar's IP control.
 
 [![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=ha-samsung-soundbar&category=integration)
 
-## Features
+![Volume, input, sound mode and audio format on a dashboard](docs/soundbar.jpg)
 
-- **Media player.** Power, volume, mute, input (HDMI 1, HDMI 2, TV over eARC or ARC, optical, Bluetooth, Wi-Fi) and sound mode (Standard, Surround, Game, Music, DTS Virtual:X, Adaptive Sound).
-- **Audio format.** A sensor shows what is playing, such as PCM or Dolby Atmos.
-- **Subwoofer.** Buttons step the subwoofer level up and down.
-- **Found automatically.** Home Assistant offers the soundbar as soon as it sees it. The soundbar is known by its permanent device id, not its IP address: when DHCP gives it a new address, the integration finds it again on its own. No static IP needed.
-- **Reachable.** A diagnostic sensor turns off when the soundbar can't be reached (unplugged, or IP control switched off), so dashboards and automations can tell you, instead of the player just going grey.
-- **Instant feedback.** Changes show right away and are confirmed a moment later, once the soundbar reports them.
+## What you get
 
-Playback and casting stay with Google Cast or AirPlay, which Home Assistant and Music Assistant already find on their own.
+- **Media player**: power, volume, mute, input (HDMI, TV ARC/eARC, optical, Bluetooth, Wi-Fi) and sound mode.
+- **Audio format**, such as PCM or Dolby Atmos.
+- **Subwoofer** up and down buttons.
+- **Reachable** sensor, off when the soundbar is unplugged or IP control is off.
+
+It's found automatically and followed by its device ID, so a new IP address from your router doesn't break it.
+
+Playing music and casting stay with Google Cast or AirPlay.
 
 ## Setup
 
-1. In the SmartThings app, open the soundbar, then its settings, and switch on **IP control**.
-2. Install from Home Assistant Marketplace and restart Home Assistant.
-3. Add **Samsung Soundbar** when Home Assistant offers it in **Settings → Devices & services**, or add it there yourself with the soundbar's IP address.
-
-Use **Reconfigure** on the integration to change the address by hand.
+1. In the SmartThings app, open the soundbar's settings and turn on **IP control**.
+2. Install with the button above and restart Home Assistant.
+3. Add **Samsung Soundbar** when Home Assistant offers it, or add it yourself with its IP address.
 
 ## Good to know
 
-- The soundbar gives out one access token at a time. When another app (such as SmartThings) takes it, the integration gets a new one by itself.
-- Not every model offers every input or sound mode. A choice the soundbar does not offer shows an error and changes nothing.
-- The soundbar does not report its subwoofer level, so the subwoofer has step buttons rather than a slider.
-- Tested with the HW-Q990H. Other 2024 and later soundbars with IP control should work the same way.
+- If another app takes the soundbar's access token, the integration gets a new one by itself.
+- Not every model has every input or sound mode; choosing a missing one shows an error.
+- The soundbar doesn't report its subwoofer level, so there are step buttons instead of a slider.
+- Tested with the HW-Q990H. Other 2024 and later models with IP control should work.
 
-## Contributing
+## License
 
-Pull requests are welcome. Describe the change and how you tested it.
-
-[MIT license](LICENSE).
+[MIT](LICENSE)
