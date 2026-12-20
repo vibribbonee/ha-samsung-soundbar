@@ -210,3 +210,18 @@ async def test_reachable_turns_off_when_the_soundbar_is_lost(hass, soundbar):
     await hass.async_block_till_done()
     assert hass.states.get(reachable).state == "off"  # stays available, so dashboards can list it
     assert hass.states.get(PLAYER).state == "unavailable"
+
+
+async def test_unloads_cleanly_and_sets_up_again(hass, soundbar):
+    from homeassistant.config_entries import ConfigEntryState
+
+    entry = await _setup(hass)
+    players = hass.states.async_entity_ids("media_player")
+    assert players and all(hass.states.get(p).state != "unavailable" for p in players)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert all(hass.states.get(p).state == "unavailable" for p in players)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
