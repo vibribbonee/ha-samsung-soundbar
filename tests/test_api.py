@@ -6,7 +6,7 @@ import json
 import aiohttp
 import pytest
 
-from custom_components.samsung_soundbar.api import IpControlOff, Soundbar, SoundbarError, device_info
+from custom_components.samsung_soundbar.api import IpControlOff, Soundbar, SoundbarError, SoundbarUnreachable, device_info
 
 
 class FakeSoundbar:
@@ -156,7 +156,7 @@ async def test_off_and_unreachable(soundbar):
     await client.set_power(False)
     assert (await client.status())["on"] is False
     gone = Soundbar(session, "unreachable")
-    with pytest.raises(SoundbarError):
+    with pytest.raises(SoundbarUnreachable, match="didn't answer. Is it on"):
         await gone.status()
 
 

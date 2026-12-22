@@ -43,6 +43,10 @@ class SoundbarError(Exception):
         self.code = code
 
 
+class SoundbarUnreachable(SoundbarError):
+    """The soundbar did not answer at all (off, unplugged or another address)."""
+
+
 class IpControlOff(SoundbarError):
     """The soundbar answers, but IP control is off: no token is issued."""
 
@@ -75,16 +79,16 @@ class Soundbar:
                 response.raise_for_status()
                 text = await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise SoundbarError(f"The soundbar did not answer: {err}") from err
+            raise SoundbarUnreachable("The soundbar didn't answer. Is it on?") from err
         try:
             data = json.loads(text)
         except ValueError as err:
-            raise SoundbarError("The soundbar sent an unreadable reply") from err
+            raise SoundbarError("it sent an unreadable reply") from err
         if isinstance(data.get("error"), dict):
             raise SoundbarError(data["error"].get("message", "Error"), data["error"].get("code"))
         if "result" not in data:
             # A stale token answers with a bare {"code": ..., "message": ...}.
-            raise SoundbarError(f"Unexpected reply: {data}", data.get("code"))
+            raise SoundbarError("it sent an unexpected reply", data.get("code"))
         return data["result"]
 
     async def _token_now(self) -> str:
@@ -112,7 +116,7 @@ class Soundbar:
     async def _set(self, method: str, **params: Any) -> None:
         result = await self.call(method, **params)
         if result.get("success") is False:
-            raise SoundbarError(f"The soundbar refused {method} {params}")
+            raise SoundbarError("it refused the change")
 
     async def connect(self) -> None:
         """Checks that IP control answers; raises IpControlOff or SoundbarError."""

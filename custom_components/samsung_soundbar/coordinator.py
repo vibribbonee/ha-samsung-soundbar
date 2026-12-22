@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import Soundbar, SoundbarError
+from .api import Soundbar, SoundbarError, SoundbarUnreachable
 from .const import DOMAIN, SCAN_INTERVAL_SECONDS, SETTLE_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,8 +37,8 @@ class SoundbarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 try:
                     return await self.soundbar.status()
                 except SoundbarError as retry:
-                    raise UpdateFailed(str(retry)) from retry
-            raise UpdateFailed(str(err)) from err
+                    raise UpdateFailed(_reason(retry)) from retry
+            raise UpdateFailed(_reason(err)) from err
 
     async def change(self, action, **optimistic: Any) -> None:
         """Runs a command, shows its result right away, and reads the real state once it has settled."""
@@ -79,3 +79,8 @@ async def find_soundbar(hass: HomeAssistant, device_id: str | None) -> str | Non
     except Exception:  # noqa: BLE001 - discovery is a best effort; polling simply retries
         _LOGGER.debug("Looking up the soundbar on the network failed", exc_info=True)
         return None
+
+
+def _reason(err: SoundbarError) -> str:
+    """A whole sentence: unreachable errors are one already, refusals are a reason."""
+    return str(err) if isinstance(err, SoundbarUnreachable) else f"The soundbar answered oddly: {err}"

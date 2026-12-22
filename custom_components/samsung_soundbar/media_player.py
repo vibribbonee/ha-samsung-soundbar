@@ -9,7 +9,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SoundbarConfigEntry
-from .api import SOUND_MODES, SOURCES, SoundbarError
+from .api import SOUND_MODES, SOURCES, SoundbarError, SoundbarUnreachable
 from .entity import SoundbarEntity
 
 _SOURCE_IDS = {label: key for key, label in SOURCES.items()}
@@ -67,7 +67,7 @@ class SoundbarPlayer(SoundbarEntity, MediaPlayerEntity):
         try:
             await self.coordinator.change(action, **optimistic)
         except SoundbarError as err:
-            raise HomeAssistantError(f"The soundbar did not accept that: {err}") from err
+            raise HomeAssistantError(str(err) if isinstance(err, SoundbarUnreachable) else f"The soundbar did not accept that: {err}") from err
 
     async def async_turn_on(self) -> None:
         await self._run(self.coordinator.soundbar.set_power(True), on=True)

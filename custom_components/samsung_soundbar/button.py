@@ -7,7 +7,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SoundbarConfigEntry
-from .api import SoundbarError
+from .api import SoundbarError, SoundbarUnreachable
 from .entity import SoundbarEntity
 
 
@@ -33,4 +33,4 @@ class WooferButton(SoundbarEntity, ButtonEntity):
         try:
             await self.coordinator.soundbar.press(self._remote_key)
         except SoundbarError as err:
-            raise HomeAssistantError(f"The soundbar did not accept that: {err}") from err
+            raise HomeAssistantError(str(err) if isinstance(err, SoundbarUnreachable) else f"The soundbar did not accept that: {err}") from err
